@@ -1,0 +1,1007 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d13">
+<title>SRI SECURITY PRO</title>
+
+<!-- Leaflet Map -->
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root{
+ --bg:#080d13;
+ --panel:#101923;
+ --panel2:#152330;
+ --line:#263b4e;
+ --blue:#168cff;
+ --cyan:#39d5ff;
+ --green:#19c99a;
+ --red:#f04461;
+ --yellow:#ffc45c;
+ --text:#eaf4ff;
+ --muted:#8ca1b5;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:radial-gradient(ellipse at top,#10243a,#080d13 55%);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+}
+button,input{font:inherit}
+button{
+ background:linear-gradient(110deg,#087bd0,#08a8df);
+ color:white;border:1px solid #28bfff;
+ padding:12px 15px;border-radius:8px;
+ cursor:pointer;font-weight:bold;
+}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input{
+ width:100%;padding:13px;
+ background:#08121e;color:white;
+ border:1px solid var(--line);
+ border-radius:8px;margin:8px 0;
+ outline:none;
+}
+input:focus{border-color:var(--cyan)}
+a{color:var(--cyan)}
+header{
+ position:sticky;top:0;z-index:1000;
+ background:#0b131e;
+ border-bottom:1px solid var(--line);
+ padding:14px 18px;
+}
+.topbar{
+ max-width:1400px;margin:auto;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;flex-wrap:wrap;
+}
+.brand{
+ font-size:19px;font-weight:800;
+ letter-spacing:1px;color:var(--cyan);
+}
+.brand span{color:white}
+nav{
+ display:flex;gap:17px;
+ overflow-x:auto;max-width:100%;
+}
+nav a{
+ color:#aabed0;text-decoration:none;
+ font-size:11px;white-space:nowrap;
+}
+nav a:hover{color:var(--cyan)}
+.container{max-width:1400px;margin:auto;padding:20px}
+#login{
+ max-width:410px;margin:100px auto;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:16px;padding:27px;
+ box-shadow:0 15px 50px #0008;
+}
+#dashboard{display:none}
+.heading{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;
+ margin-bottom:18px;
+}
+.heading h2{margin:0;font-size:21px}
+.muted{color:var(--muted);font-size:11px}
+.grid{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:13px;margin-bottom:15px;
+}
+.two{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:13px;margin-bottom:15px;
+}
+.three{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;
+}
+.card{
+ background:linear-gradient(145deg,#121f2c,#0e1721);
+ border:1px solid var(--line);
+ border-radius:12px;padding:17px;
+ min-width:0;box-shadow:0 8px 25px #0003;
+}
+.card h3{font-size:14px;margin:0 0 15px}
+.metric{font-size:25px;font-weight:bold;margin:10px 0}
+.cyan{color:var(--cyan)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.yellow{color:var(--yellow)}
+.small{font-size:10px;color:var(--muted);line-height:1.6}
+.section{font-size:15px;margin:26px 0 13px}
+.pill{
+ display:inline-block;padding:5px 9px;
+ background:#153d35;color:#45e4b2;
+ border-radius:20px;font-size:10px;
+}
+.pill-red{background:#4b202b;color:#ff8798}
+.pill-yellow{background:#493820;color:#ffd07b}
+.bar{
+ height:7px;background:#253747;
+ border-radius:10px;overflow:hidden;margin:10px 0;
+}
+.bar span{
+ display:block;height:100%;
+ background:linear-gradient(90deg,#087cff,#3ce3ee);
+}
+#map{height:290px;border-radius:9px;z-index:1}
+.tool{
+ background:#172634;border:1px solid #263b4d;
+ padding:12px;border-radius:8px;margin:9px 0;
+ font-size:12px;
+}
+.tool a{text-decoration:none}
+.full-width{width:100%;margin-top:8px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:500px;font-size:11px}
+th,td{
+ text-align:left;padding:12px 9px;
+ border-bottom:1px solid var(--line);
+}
+th{color:var(--muted)}
+.threat-card{
+ background:#14212e;border:1px solid #2c4052;
+ border-radius:9px;padding:14px;margin:10px 0;
+ overflow-wrap:anywhere;
+}
+.threat-card h4{font-size:12px;color:var(--cyan);margin:0 0 9px}
+.threat-card p{font-size:11px;color:#afc0d0;line-height:1.6}
+.threat-card a{font-size:11px}
+.status-dot{
+ display:inline-block;width:8px;height:8px;
+ background:var(--green);border-radius:50%;
+ margin-right:6px;
+}
+.gauge{
+ width:130px;height:130px;
+ margin:15px auto;border-radius:50%;
+ border:10px solid #183a4b;
+ border-top-color:var(--cyan);
+ border-right-color:var(--green);
+ display:flex;align-items:center;justify-content:center;
+ font-size:19px;font-weight:bold;
+}
+footer{
+ text-align:center;padding:28px;
+ color:var(--muted);font-size:11px;
+}
+@media(max-width:850px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .two{grid-template-columns:1fr}
+ .topbar{gap:12px}
+ nav{width:100%;padding:6px 0}
+}
+@media(max-width:480px){
+ .container{padding:12px}
+ header{padding:12px}
+ .card{padding:13px}
+ .metric{font-size:21px}
+ .heading h2{font-size:17px}
+ #map{height:250px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<section id="login">
+ <div class="brand">🛡 SRI <span>SECURITY PRO</span></div>
+ <p class="muted">PERSONAL SAFETY & SECURITY COMMAND CENTER</p>
+
+ <h3 style="margin-top:25px">ADMIN LOGIN</h3>
+
+ <input id="email" type="email"
+ placeholder="Admin Email" autocomplete="username">
+
+ <input id="password" type="password"
+ placeholder="Password" autocomplete="current-password">
+
+ <button id="loginBtn" class="full-width">
+  SECURE LOGIN
+ </button>
+
+ <p id="loginMessage" class="small"></p>
+</section>
+
+<!-- MAIN DASHBOARD -->
+<div id="dashboard">
+
+<header>
+ <div class="topbar">
+  <div class="brand">🛡 SRI <span>SECURITY PRO</span></div>
+
+  <nav>
+   <a href="#overview">COMMAND CENTER</a>
+   <a href="#integrity">INTEGRITY</a>
+   <a href="#threats">THREAT INTEL</a>
+   <a href="#location">LOCATION</a>
+   <a href="#devices">DEVICES</a>
+   <a href="#safety">SAFETY</a>
+  </nav>
+
+  <span class="muted">
+   <span class="status-dot"></span>ONLINE
+  </span>
+ </div>
+</header>
+
+<main class="container">
+
+<!-- OVERVIEW -->
+<div class="heading" id="overview">
+ <div>
+  <h2>Security Command Center</h2>
+  <p class="muted">Personal Security Monitoring Dashboard</p>
+ </div>
+ <span class="pill">● AUTHENTICATED</span>
+</div>
+
+<div class="grid">
+
+ <div class="card">
+  <div class="small">THREAT FEED STATUS</div>
+  <div class="metric yellow" id="threatStatusMetric">WAITING</div>
+  <div class="small">CISA public intelligence</div>
+ </div>
+
+ <div class="card">
+  <div class="small">CATALOG RECORDS</div>
+  <div class="metric cyan" id="threatTotal">--</div>
+  <div class="small">Published KEV entries</div>
+ </div>
+
+ <div class="card">
+  <div class="small">DASHBOARD STATUS</div>
+  <div class="metric green">ONLINE</div>
+  <div class="small">Current session</div>
+ </div>
+
+ <div class="card">
+  <div class="small">ACTIVE GPS</div>
+  <div class="metric cyan" id="gpsMetric">OFF</div>
+  <div class="small">Permission-based location</div>
+ </div>
+
+</div>
+
+<!-- SYSTEM INTEGRITY -->
+<h3 class="section" id="integrity">✦ SYSTEM INTEGRITY</h3>
+
+<div class="two">
+
+ <div class="card">
+  <h3>DEVICE SECURITY OVERVIEW</h3>
+  <div class="gauge">READY</div>
+  <p class="small" style="text-align:center">
+   Dashboard availability indicator, not a security audit
+  </p>
+
+  <div class="tool">
+   Firebase Authentication
+   <span class="pill" style="float:right">ACTIVE</span>
+  </div>
+
+  <div class="tool">
+   Browser GPS
+   <span class="pill" id="gpsStatus" style="float:right">WAITING</span>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>DEVICE INFORMATION</h3>
+  <p class="small">Browser</p>
+  <p id="browserInfo">Loading...</p>
+
+  <p class="small" style="margin-top:15px">Screen</p>
+  <p id="screenInfo">Loading...</p>
+
+  <p class="small" style="margin-top:15px">Connection</p>
+  <p id="connectionInfo">Loading...</p>
+
+  <p class="small" style="margin-top:15px">Current time</p>
+  <p id="clock"></p>
+ </div>
+
+</div>
+
+<!-- LIVE THREAT INTELLIGENCE -->
+<h3 class="section" id="threats">✦ LIVE THREAT INTELLIGENCE</h3>
+
+<div class="card">
+
+ <div class="heading">
+  <div>
+   <h3 style="margin:0">CISA Known Exploited Vulnerabilities</h3>
+   <p class="small">Official public vulnerability catalog</p>
+  </div>
+  <span class="pill" id="feedStatus">CONNECTING</span>
+ </div>
+
+ <div class="grid">
+  <div class="card">
+   <div class="small">TOTAL CATALOG</div>
+   <div class="metric cyan" id="catalogCount">--</div>
+  </div>
+  <div class="card">
+   <div class="small">DISPLAYED RESULTS</div>
+   <div class="metric cyan" id="shownCount">--</div>
+  </div>
+  <div class="card">
+   <div class="small">FEED VERSION</div>
+   <div class="metric" id="catalogVersion">--</div>
+  </div>
+  <div class="card">
+   <div class="small">LAST PUBLISHED</div>
+   <div class="metric" style="font-size:15px" id="catalogDate">--</div>
+  </div>
+ </div>
+
+ <input id="threatSearch"
+  placeholder="Search CVE, vendor, product or vulnerability..."
+  autocomplete="off">
+
+ <div class="three">
+  <button onclick="loadThreats()">↻ REFRESH FEED</button>
+  <button onclick="filterThreats('ALL')">ALL RECORDS</button>
+  <button onclick="filterThreats('RANSOMWARE')">RANSOMWARE FLAG</button>
+ </div>
+
+ <p class="small" id="feedMessage" style="margin:12px 0">
+  Connecting to public intelligence...
+ </p>
+
+ <div id="threatList">
+  <p class="small">Loading public threat intelligence...</p>
+ </div>
+
+ <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+ target="_blank">Open Official CISA Catalog ↗</a>
+
+ <p class="small" style="margin-top:12px">
+  CISA KEV is a published catalog, not an instant attack detector.
+ </p>
+</div>
+
+<!-- GPS MAP -->
+<h3 class="section" id="location">✦ MY LIVE LOCATION</h3>
+
+<div class="card">
+ <h3>GPS LOCATION MAP</h3>
+
+ <button onclick="startLocation()">FIND MY LOCATION</button>
+ <button class="red" onclick="stopLocation()">STOP LOCATION</button>
+
+ <p class="small" id="coordinates" style="margin:12px 0">
+  Location permission not requested.
+ </p>
+
+ <div id="map"></div>
+
+ <p style="margin-top:12px">
+  <a id="googleMap" target="_blank" rel="noopener">
+   Open location in Google Maps
+  </a>
+ </p>
+</div>
+
+<!-- SOS -->
+<h3 class="section" id="safety">✦ EMERGENCY SOS CENTER</h3>
+
+<div class="two">
+
+ <div class="card">
+  <h3 class="red">🚨 EMERGENCY SOS</h3>
+
+  <input id="contact"
+   type="tel" placeholder="Emergency contact number">
+
+  <button class="red full-width" onclick="sendSOS('sms')">
+   SEND SOS SMS
+  </button>
+
+  <button class="green full-width"
+   onclick="sendSOS('whatsapp')">
+   SEND WHATSAPP SOS
+  </button>
+
+  <p class="small">
+   Messages open in your phone for confirmation.
+  </p>
+ </div>
+
+ <div class="card">
+  <h3>INDIA EMERGENCY CONTACTS</h3>
+
+  <div class="tool">National Emergency <b>112</b></div>
+  <div class="tool">Cyber Fraud Helpline <b>1930</b></div>
+  <div class="tool">Ambulance <b>108</b></div>
+
+  <a href="https://112.gov.in/" target="_blank">
+   Official Emergency Portal ↗
+  </a>
+ </div>
+
+</div>
+
+<!-- DEVICE INFORMATION -->
+<h3 class="section" id="devices">✦ CONNECTED DEVICES & ASSETS</h3>
+
+<div class="card">
+ <div class="table-wrap">
+ <table>
+  <thead>
+   <tr>
+    <th>DEVICE / SERVICE</th>
+    <th>INFORMATION</th>
+    <th>STATUS</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td>Current Browser</td>
+    <td id="deviceDetails">Loading...</td>
+    <td><span class="pill">ACTIVE</span></td>
+   </tr>
+   <tr>
+    <td>Firebase</td>
+    <td>Authentication</td>
+    <td><span class="pill">CONNECTED</span></td>
+   </tr>
+   <tr>
+    <td>GPS</td>
+    <td>Current device permission</td>
+    <td id="gpsTableStatus">WAITING</td>
+   </tr>
+  </tbody>
+ </table>
+ </div>
+</div>
+
+<!-- PUBLIC TOOLS -->
+<h3 class="section">✦ PUBLIC LEGAL SECURITY TOOLS</h3>
+
+<div class="two">
+
+ <div class="card">
+  <h3>CYBER SECURITY</h3>
+
+  <div class="tool">
+   <a href="https://cybercrime.gov.in/" target="_blank">
+    Report Cyber Crime India ↗
+   </a>
+  </div>
+
+  <div class="tool">
+   <a href="https://www.cert-in.org.in/" target="_blank">
+    CERT-In Security Advisories ↗
+   </a>
+  </div>
+
+  <div class="tool">
+   <a href="https://sancharsaathi.gov.in/" target="_blank">
+    Sanchar Saathi ↗
+   </a>
+  </div>
+
+  <div class="tool">
+   <a href="https://www.cisa.gov/" target="_blank">
+    CISA ↗
+   </a>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>PUBLIC INFORMATION</h3>
+
+  <div class="tool">
+   <a href="https://parivahan.gov.in/" target="_blank">
+    Official Vehicle Services ↗
+   </a>
+  </div>
+
+  <div class="tool">
+   <a href="https://www.windy.com/webcams" target="_blank">
+    Public Weather Webcams ↗
+   </a>
+  </div>
+
+  <div class="tool">
+   <a href="https://www.skylinewebcams.com/" target="_blank">
+    Public Webcams ↗
+   </a>
+  </div>
+
+  <div class="tool">
+   <a href="https://mausam.imd.gov.in/" target="_blank">
+    India Weather ↗
+   </a>
+  </div>
+ </div>
+
+</div>
+
+<!-- ADMIN -->
+<h3 class="section">✦ ADMIN CONTROL</h3>
+
+<div class="card">
+ <p class="small">Authenticated administrator</p>
+ <p id="adminEmail"></p>
+ <button class="red" id="logoutBtn">LOGOUT</button>
+</div>
+
+</main>
+
+<footer>
+ SRI SECURITY PRO © 2026
+ <p>Personal Safety & Security Command Center</p>
+ <p>Public information only · Authorized access</p>
+</footer>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- FIREBASE AND APPLICATION JAVASCRIPT -->
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+/* FIREBASE CONFIGURATION */
+
+const firebaseConfig = {
+ apiKey: "AIzaSyD0bHC_PclUyUq982qN2lm3cEUl7Gc0ReA",
+ authDomain: "sri-personal-database.firebaseapp.com",
+ projectId: "sri-personal-database",
+ storageBucket: "sri-personal-database.firebasestorage.app",
+ messagingSenderId: "754734245244",
+ appId: "1:754734245244:web:a2347b4b6e328555a6b0f9",
+ measurementId: "G-4CNFCE070H"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+
+/* LOGIN */
+
+const loginPage=document.getElementById("login");
+const dashboard=document.getElementById("dashboard");
+
+document.getElementById("loginBtn").onclick=async()=>{
+
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("loginMessage");
+
+ if(!email || !password){
+  message.textContent="Enter email and password.";
+  return;
+ }
+
+ message.textContent="Signing in...";
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+  message.textContent="Login successful.";
+ }catch(error){
+  message.textContent="Login failed. Check your credentials.";
+ }
+};
+
+onAuthStateChanged(auth,user=>{
+
+ if(user){
+
+  loginPage.style.display="none";
+  dashboard.style.display="block";
+
+  document.getElementById("adminEmail").textContent=user.email;
+
+  loadDevice();
+  loadThreats();
+
+  setTimeout(()=>{
+   if(map) map.invalidateSize();
+  },300);
+
+ }else{
+
+  dashboard.style.display="none";
+  loginPage.style.display="block";
+  stopLocation();
+
+ }
+});
+
+document.getElementById("logoutBtn").onclick=async()=>{
+ try{
+  await signOut(auth);
+ }catch(error){
+  alert("Logout failed.");
+ }
+};
+
+/* DEVICE DETAILS */
+
+function loadDevice(){
+
+ document.getElementById("browserInfo").textContent=
+ navigator.userAgent;
+
+ document.getElementById("screenInfo").textContent=
+ screen.width+" × "+screen.height;
+
+ document.getElementById("deviceDetails").textContent=
+ navigator.platform+" | "+screen.width+"x"+screen.height;
+
+ function connection(){
+  document.getElementById("connectionInfo").textContent=
+   navigator.onLine?"Online":"Offline";
+ }
+
+ connection();
+ window.addEventListener("online",connection);
+ window.addEventListener("offline",connection);
+}
+
+/* CLOCK */
+
+function updateClock(){
+ document.getElementById("clock").textContent=
+ new Date().toLocaleString();
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+/* LIVE CISA THREAT INTELLIGENCE */
+
+let threatData=[];
+let activeFilter="ALL";
+
+const CISA_FEED=
+ "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
+
+window.loadThreats=async function(){
+
+ const status=document.getElementById("feedStatus");
+ const message=document.getElementById("feedMessage");
+ const metric=document.getElementById("threatStatusMetric");
+
+ status.textContent="CONNECTING";
+ metric.textContent="LOADING";
+ message.textContent="Fetching official CISA feed...";
+
+ try{
+
+  const response=await fetch(CISA_FEED,{
+   method:"GET",
+   cache:"no-store",
+   headers:{"Accept":"application/json"}
+  });
+
+  if(!response.ok){
+   throw new Error("Feed request failed: "+response.status);
+  }
+
+  const data=await response.json();
+
+  if(!Array.isArray(data.vulnerabilities)){
+   throw new Error("Unexpected feed format");
+  }
+
+  threatData=data.vulnerabilities.slice().sort((a,b)=>
+   (b.dateAdded||"").localeCompare(a.dateAdded||"")
+  );
+
+  document.getElementById("threatTotal").textContent=
+   data.count??threatData.length;
+
+  document.getElementById("catalogCount").textContent=
+   data.count??threatData.length;
+
+  document.getElementById("catalogVersion").textContent=
+   data.catalogVersion||"Available";
+
+  document.getElementById("catalogDate").textContent=
+   data.dateReleased||"Not available";
+
+  status.textContent="CONNECTED";
+  status.className="pill";
+
+  metric.textContent="LIVE";
+  metric.className="metric green";
+
+  message.textContent=
+   "Feed loaded successfully. Last published: "+
+   (data.dateReleased||"Not specified");
+
+  renderThreats();
+
+ }catch(error){
+
+  console.error(error);
+
+  status.textContent="UNAVAILABLE";
+  status.className="pill pill-red";
+
+  metric.textContent="OFFLINE";
+  metric.className="metric red";
+
+  message.textContent=
+   "Unable to load CISA feed. Browser CORS restrictions or network error may be responsible. Retry later or connect a Netlify server-side proxy.";
+
+  document.getElementById("threatList").textContent=
+   "No live feed available. No sample threats are being presented as real.";
+ }
+};
+
+window.filterThreats=function(filter){
+
+ activeFilter=filter;
+
+ if(filter==="ALL"){
+  renderThreats();
+ }else{
+  renderThreats();
+ }
+};
+
+function renderThreats(){
+
+ const list=document.getElementById("threatList");
+ const query=document.getElementById("threatSearch").value
+  .trim().toLowerCase();
+
+ list.replaceChildren();
+
+ const filtered=threatData.filter(item=>{
+
+  const text=[
+   item.cveID,
+   item.vendorProject,
+   item.product,
+   item.vulnerabilityName,
+   item.shortDescription
+  ].join(" ").toLowerCase();
+
+  const matchesQuery=text.includes(query);
+
+  const matchesFilter=
+   activeFilter==="ALL" ||
+   String(item.knownRansomwareCampaignUse).toLowerCase()==="known";
+
+  return matchesQuery&&matchesFilter;
+ });
+
+ document.getElementById("shownCount").textContent=
+  filtered.length;
+
+ if(!filtered.length){
+  list.textContent="No matching vulnerability records.";
+  return;
+ }
+
+ filtered.slice(0,40).forEach(item=>{
+
+  const card=document.createElement("article");
+  card.className="threat-card";
+
+  const title=document.createElement("h4");
+  title.textContent=
+   (item.cveID||"CVE")+
+   " — "+
+   (item.vulnerabilityName||"Vulnerability");
+
+  const vendor=document.createElement("p");
+  vendor.textContent=
+   "Vendor: "+(item.vendorProject||"Not specified")+
+   " | Product: "+(item.product||"Not specified");
+
+  const date=document.createElement("p");
+  date.textContent="Added: "+(item.dateAdded||"Not specified");
+
+  const description=document.createElement("p");
+  description.textContent=
+   item.shortDescription||"No description supplied.";
+
+  const action=document.createElement("p");
+  action.textContent=
+   "Recommended action: "+
+   (item.requiredAction||"Consult vendor security guidance.");
+
+  const ransomware=document.createElement("p");
+  ransomware.textContent=
+   "Known ransomware use: "+
+   (item.knownRansomwareCampaignUse||"Not specified");
+
+  const link=document.createElement("a");
+  link.href=
+   "https://nvd.nist.gov/vuln/detail/"+
+   encodeURIComponent(item.cveID||"");
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent="View CVE details ↗";
+
+  card.append(title,vendor,date,description,action,ransomware,link);
+  list.appendChild(card);
+ });
+}
+
+document.getElementById("threatSearch").addEventListener(
+ "input",renderThreats
+);
+
+/* AUTOMATIC FEED REFRESH: 30 MINUTES */
+
+setInterval(()=>{
+
+ if(
+  document.visibilityState==="visible" &&
+  auth.currentUser &&
+  dashboard.style.display!=="none"
+ ){
+  loadThreats();
+ }
+
+},30*60*1000);
+
+/* LOCATION MAP */
+
+let map=null;
+let marker=null;
+let watchId=null;
+
+function initializeMap(lat,lon){
+
+ if(!map){
+
+  map=L.map("map").setView([lat,lon],15);
+
+  L.tileLayer(
+   "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+   {
+    maxZoom:19,
+    attribution:"© OpenStreetMap"
+   }
+  ).addTo(map);
+
+  marker=L.marker([lat,lon]).addTo(map);
+
+ }else{
+
+  map.setView([lat,lon],15);
+  marker.setLatLng([lat,lon]);
+
+ }
+
+ setTimeout(()=>map.invalidateSize(),150);
+}
+
+function updateLocation(position){
+
+ const lat=position.coords.latitude;
+ const lon=position.coords.longitude;
+
+ initializeMap(lat,lon);
+
+ document.getElementById("coordinates").textContent=
+  "Latitude: "+lat.toFixed(6)+
+  " | Longitude: "+lon.toFixed(6);
+
+ const link=document.getElementById("googleMap");
+
+ link.href="https://www.google.com/maps?q="+lat+","+lon;
+ link.textContent="Open location in Google Maps ↗";
+
+ document.getElementById("gpsStatus").textContent="ACTIVE";
+ document.getElementById("gpsMetric").textContent="ON";
+ document.getElementById("gpsTableStatus").textContent="ACTIVE";
+}
+
+window.startLocation=function(){
+
+ if(!navigator.geolocation){
+  alert("Location is not supported.");
+  return;
+ }
+
+ navigator.geolocation.getCurrentPosition(
+  updateLocation,
+  ()=>alert("Location permission denied or unavailable."),
+  {enableHighAccuracy:true,timeout:15000}
+ );
+
+ if(watchId===null){
+
+  watchId=navigator.geolocation.watchPosition(
+   updateLocation,
+   error=>console.log(error.message),
+   {enableHighAccuracy:true,maximumAge:5000}
+  );
+
+ }
+};
+
+window.stopLocation=function(){
+
+ if(watchId!==null){
+  navigator.geolocation.clearWatch(watchId);
+  watchId=null;
+ }
+
+ document.getElementById("gpsStatus").textContent="STOPPED";
+ document.getElementById("gpsMetric").textContent="OFF";
+ document.getElementById("gpsTableStatus").textContent="STOPPED";
+
+};
+
+/* EMERGENCY SOS */
+
+window.sendSOS=function(type){
+
+ const phone=document.getElementById("contact").value.trim();
+
+ if(!/^\+?[0-9]{10,15}$/.test(phone)){
+  alert("Enter a valid phone number with country code if needed.");
+  return;
+ }
+
+ if(!navigator.geolocation){
+  alert("Location unavailable.");
+  return;
+ }
+
+ navigator.geolocation.getCurrentPosition(position=>{
+
+  const link=
+   "https://www.google.com/maps?q="+
+   position.coords.latitude+","+
+   position.coords.longitude;
+
+  const message=encodeURIComponent(
+   "EMERGENCY! I need help. My current location: "+link
+  );
+
+  if(type==="whatsapp"){
+
+   const number=phone.replace(/\D/g,"");
+
+   window.open(
+    "https://wa.me/"+number+"?text="+message,
+    "_blank"
+   );
+
+  }else{
+
+   window.location.href=
+    "sms:"+phone+"?body="+message;
+
+  }
+
+ },()=>{
+  alert("Allow GPS permission to include your location.");
+ });
+};
+
+</script>
+</body>
+</html>
+
